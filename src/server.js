@@ -1,15 +1,28 @@
 import express from 'express';
 import authRoutes from './routes/authRoutes.js';
+import { authenticate } from './middleware/authMiddleware.js';
+import postRoutes from './routes/postRoutes.js';
+import tripRoutes from './routes/tripRoutes.js';
 
 const app = express();
 
 app.use(express.json());
 
+app.use('/api/posts', postRoutes);
+
 app.get('/', (req, res) => {
   res.json({ message: 'Travel Planner API is running' });
 });
 
+app.get('/api/protected-test', authenticate, (req, res) => {
+  res.json({
+    message: 'Protected route works',
+    user: req.user
+  });
+});
+
 app.use('/api/auth', authRoutes);
+app.use('/api/trips', tripRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err);
